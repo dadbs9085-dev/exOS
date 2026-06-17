@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>exOS 2.0 — the feed, rebuilt in Figma</title>
+<meta name="description" content="exOS 2.0: a minimal, fully customizable operating system prototyped entirely in Figma — featuring a fully interactive video feed, built natively in Figma, with working swipes, likes and weekly drops.">
+<link rel="icon" href="data:image/png;base64,__LOGO_B64__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070707;
+    --panel:#121214;
+    --panel-2:#1a1a1d;
+    --ink:#f4f3ef;
+    --ink-dim:#9c9a95;
+    --ink-faint:#5c5a55;
+    --line: rgba(244,243,239,.10);
+    --line-strong: rgba(244,243,239,.20);
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --maxw:1240px;
+    --font-display:'Space Grotesk',system-ui,sans-serif;
+    --font-body:'Inter',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+    --logo-url:url("data:image/png;base64,__LOGO_B64__");
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;}
+  a{color:inherit;}
+
+  ::selection{background:var(--ink); color:var(--void);}
+
+  :focus-visible{outline:1.5px solid var(--ink); outline-offset:3px;}
+
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 28px;}
+
+  .logo-mark{background-image:var(--logo-url); background-size:contain; background-repeat:no-repeat; background-position:center;}
+
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    opacity:.045; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:.72rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    display:flex; align-items:center; gap:10px;
+    margin:0 0 18px;
+  }
+  .eyebrow::before{content:""; width:14px; height:1px; background:var(--ink-faint); display:inline-block;}
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .9s var(--ease), transform .9s var(--ease);}
+  .reveal.is-in{opacity:1; transform:translateY(0);}
+  .notes .note:nth-child(2){transition-delay:.08s;}
+  .notes .note:nth-child(3){transition-delay:.16s;}
+  .recap__grid .recapcard:nth-child(2){transition-delay:.07s;}
+  .recap__grid .recapcard:nth-child(3){transition-delay:.14s;}
+  .recap__grid .recapcard:nth-child(4){transition-delay:.21s;}
+
+  /* ---------- flow line signature ---------- */
+  .flowwrap{overflow:hidden; width:100%; line-height:0;}
+  .flowtrack{display:flex; width:200%; animation:flowScroll 38s linear infinite;}
+  .flowtrack svg{width:50%; flex-shrink:0; display:block;}
+  @keyframes flowScroll{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+  .divider{position:relative; height:54px; opacity:.55;}
+  .divider .flowwrap{position:absolute; inset:0;}
+
+  /* ---------- status bar ---------- */
+  .statusbar{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(7,7,7,.7);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .statusbar__inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:56px;
+  }
+  .statusbar__brand{display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-weight:600; font-size:1rem; letter-spacing:.01em;}
+  .statusbar__logo{width:22px; height:22px;}
+  .statusbar__ver{color:var(--ink-dim); font-weight:500;}
+  .statusbar__meta{display:flex; align-items:center; gap:18px; font-family:var(--font-mono); font-size:.72rem; color:var(--ink-dim); letter-spacing:.05em;}
+  .statusbar__clock{color:var(--ink);}
+  .statusbar__build{display:inline-block;}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; padding:168px 0 90px; overflow:hidden;}
+  .hero__flow{position:absolute; inset:0; top:38%; opacity:.10; pointer-events:none;}
+  .hero__inner{position:relative; display:flex; flex-direction:column; align-items:center; text-align:center;}
+  .hero__logo{
+    width:74px; height:74px; margin-bottom:30px;
+    animation:floatY 7s ease-in-out infinite, fadeUp .8s var(--ease) both;
+    filter:drop-shadow(0 0 28px rgba(244,243,239,.18));
+  }
+  @keyframes floatY{0%,100%{transform:translateY(0);} 50%{transform:translateY(-9px);}}
+  .hero__eyebrow{justify-content:center;}
+  .hero__eyebrow::before{display:none;}
+  .hero__title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(3rem, 9vw, 6.6rem);
+    line-height:.98;
+    margin:0 0 22px;
+    letter-spacing:-.01em;
+  }
+  .hero__title span{color:var(--ink-dim);}
+  .hero__sub{
+    max-width:560px; font-size:clamp(1.02rem,2vw,1.2rem); color:var(--ink-dim); margin:0 0 14px;
+  }
+  .hero__note{
+    font-family:var(--font-mono); font-size:.8rem; color:var(--ink-faint); letter-spacing:.03em; margin:0 0 56px;
+  }
+  .scrollcue{
+    display:inline-flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:var(--font-mono); font-size:.68rem; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink-faint); text-decoration:none;
+  }
+  .scrollcue__chev{width:16px; height:16px; fill:none; stroke:var(--ink-faint); stroke-width:1.6; animation:chevPulse 2.2s ease-in-out infinite;}
+  @keyframes chevPulse{0%,100%{opacity:.35; transform:translateY(0);} 50%{opacity:1; transform:translateY(5px);}}
+
+  .hero__eyebrow{animation:fadeUp .8s var(--ease) .08s both;}
+  .hero__title{animation:fadeUp .9s var(--ease) .16s both;}
+  .hero__sub{animation:fadeUp .9s var(--ease) .26s both;}
+  .hero__note{animation:fadeUp .9s var(--ease) .34s both;}
+  .scrollcue{animation:fadeUp .9s var(--ease) .5s both;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ---------- feature section ---------- */
+  .feature{padding:40px 0 130px;}
+  .feature__top{text-align:left; margin-bottom:56px;}
+  .feature__title{
+    font-family:var(--font-display); font-weight:700;
+    font-size:clamp(2.1rem, 5.2vw, 3.7rem); line-height:1.05; margin:0; letter-spacing:-.01em;
+  }
+
+  .feature__grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:start;
+  }
+  .feature__lead{font-size:1.08rem; color:var(--ink-dim); max-width:520px;}
+  .feature__lead + .feature__lead{margin-top:16px;}
+
+  .notes{display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:42px;}
+  .note{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 18px;
+  }
+  .note h3{font-family:var(--font-display); font-size:1rem; margin:0 0 8px; font-weight:600;}
+  .note p{margin:0; font-size:.88rem; color:var(--ink-dim); line-height:1.55;}
+
+  .feature__demo{display:flex; flex-direction:column; align-items:center; gap:46px;}
+
+  .demo{display:flex; align-items:center; gap:22px;}
+
+  /* ---------- phone ---------- */
+  .phone{
+    --screen-h:560px; --phone-w:272px;
+    width:var(--phone-w);
+    background:linear-gradient(165deg,#1d1d20,#0d0d0e);
+    border-radius:38px;
+    padding:13px;
+    box-shadow:0 50px 90px -30px rgba(0,0,0,.7), inset 0 0 0 1px rgba(244,243,239,.07);
+    position:relative;
+  }
+  .phone__notch{
+    position:absolute; top:13px; left:50%; transform:translateX(-50%);
+    width:84px; height:16px; background:#0a0a0b; border-radius:10px; z-index:3;
+  }
+  .phone__screen{
+    position:relative; height:var(--screen-h); border-radius:27px; overflow:hidden;
+    background:var(--void); touch-action:none; user-select:none; -webkit-user-select:none;
+  }
+  .phone__statusbar{
+    position:absolute; top:0; left:0; right:0; z-index:6;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px 0; font-family:var(--font-mono); font-size:.68rem; color:var(--ink);
+  }
+  .phone__glyphs{display:flex; align-items:center; gap:5px;}
+  .sig{display:flex; align-items:flex-end; gap:2px; height:8px;}
+  .sig span{width:2.5px; background:var(--ink); opacity:.9; display:block;}
+  .sig span:nth-child(1){height:35%;} .sig span:nth-child(2){height:60%;} .sig span:nth-child(3){height:80%;} .sig span:nth-child(4){height:100%;}
+  .batt{width:18px; height:9px; border:1px solid var(--ink); border-radius:2px; position:relative; opacity:.95;}
+  .batt::after{content:""; position:absolute; right:-3px; top:2.5px; width:1.5px; height:4px; background:var(--ink);}
+  .batt i{position:absolute; top:1.5px; left:1.5px; bottom:1.5px; width:70%; background:var(--ink); border-radius:1px;}
+
+  .feed__track{height:var(--screen-h); position:relative; transition:transform .46s var(--ease);}
+  .feed__track.no-anim{transition:none;}
+
+  .card{
+    height:var(--screen-h); width:100%; position:relative; overflow:hidden;
+  }
+  .card__bg{position:absolute; inset:0; background:linear-gradient(160deg, var(--panel) 0%, var(--void) 72%);}
+  .card__mark{
+    position:absolute; width:200%; height:200%; opacity:.07; pointer-events:none;
+  }
+  .card:nth-child(1) .card__mark{top:-30%; right:-60%; transform:rotate(8deg);}
+  .card:nth-child(2) .card__mark{top:-55%; right:-90%; transform:rotate(-14deg);}
+  .card:nth-child(3) .card__mark{top:-10%; right:-100%; transform:rotate(22deg);}
+  .card:nth-child(4) .card__mark{top:-65%; right:-55%; transform:rotate(-5deg);}
+  .card__vignette{position:absolute; inset:0; background:linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,.7) 100%);}
+
+  .card__badge{position:absolute; top:46px; left:18px; z-index:4; display:flex; align-items:center; gap:8px;}
+  .ep-tag{font-family:var(--font-mono); font-size:.68rem; letter-spacing:.08em; color:var(--ink); background:rgba(244,243,239,.12); padding:4px 8px; border-radius:20px;}
+  .new-tag{font-family:var(--font-mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase; color:var(--void); background:var(--ink); padding:4px 8px; border-radius:20px;}
+
+  .card__rail{
+    position:absolute; right:12px; bottom:96px; z-index:4;
+    display:flex; flex-direction:column; align-items:center; gap:17px;
+  }
+  .avatar{
+    width:36px; height:36px; border-radius:50%; background:var(--panel-2);
+    border:1.5px solid var(--line-strong);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:.8rem; font-weight:600;
+  }
+  .iconbtn{
+    background:none; border:none; color:var(--ink); padding:0; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .iconbtn svg{width:25px; height:25px; fill:none; stroke:var(--ink); stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;}
+  .iconbtn .count{font-family:var(--font-mono); font-size:.65rem; color:var(--ink-dim);}
+  .iconbtn.static{cursor:default;}
+  .like .heart{transition:fill .18s var(--ease);}
+  .like.is-liked .heart{fill:var(--ink);}
+  .like.pop{animation:pop .42s var(--ease);}
+  @keyframes pop{0%{transform:scale(1);} 35%{transform:scale(1.32);} 62%{transform:scale(.93);} 100%{transform:scale(1);}}
+
+  .disc{width:25px; height:25px; border-radius:50%; background:var(--panel-2); border:1.5px solid var(--line-strong); position:relative;}
+  .disc::after{content:""; position:absolute; inset:8px; border-radius:50%; background:var(--void);}
+  .disc.spin{animation:spin 3.4s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .card__caption{position:absolute; left:18px; right:74px; bottom:30px; z-index:4;}
+  .handle{font-family:var(--font-display); font-weight:600; font-size:.92rem; margin:0 0 6px;}
+  .caption{font-size:.84rem; color:var(--ink); margin:0 0 8px; line-height:1.4;}
+  .sound{font-family:var(--font-mono); font-size:.68rem; color:var(--ink-dim); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+
+  .card__particles{position:absolute; inset:0; pointer-events:none; overflow:visible; z-index:5;}
+  .particle{
+    position:absolute; width:11px; height:11px; margin:-5px;
+    background:var(--ink); clip-path:path("M5.5 10.6C5.5 10.6 0.4 7.5 0.4 4.4C0.4 2.7 1.7 1.3 3.4 1.3C4.4 1.3 5.1 1.7 5.5 2.3C5.9 1.7 6.6 1.3 7.6 1.3C9.3 1.3 10.6 2.7 10.6 4.4C10.6 7.5 5.5 10.6 5.5 10.6Z");
+    animation:particleRise .85s var(--ease) forwards;
+  }
+  @keyframes particleRise{0%{opacity:0; transform:translate(0,0) scale(.4);} 18%{opacity:.95;} 100%{opacity:0; transform:translate(var(--dx,0),-66px) scale(1);}}
+  .burst{
+    position:absolute; width:64px; height:64px; margin:-32px; pointer-events:none;
+    animation:burstRise .7s var(--ease) forwards;
+  }
+  .burst svg{width:100%; height:100%; fill:var(--ink); opacity:.92;}
+  @keyframes burstRise{0%{opacity:0; transform:scale(.4);} 22%{opacity:1; transform:scale(1.18);} 100%{opacity:0; transform:scale(.96) translateY(-30px);}}
+
+  .demo__controls{display:flex; flex-direction:column; align-items:center; gap:12px;}
+  .navbtn{
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--line-strong);
+    background:var(--panel); color:var(--ink); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:background .2s var(--ease), transform .2s var(--ease);
+  }
+  .navbtn:hover{background:var(--panel-2); transform:translateY(-2px);}
+  .navbtn svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7;}
+  .demo__hint{font-family:var(--font-mono); font-size:.68rem; color:var(--ink-faint); text-align:center; max-width:64px; margin:6px 0 0; line-height:1.4;}
+
+  /* ---------- timeline ---------- */
+  .timeline{width:100%;}
+  .timeline__label{justify-content:center;}
+  .timeline__label::before{display:none;}
+  .timeline__track{
+    position:relative; display:flex; justify-content:space-between; align-items:center;
+    padding-top:18px;
+  }
+  .timeline__track .flowwrap{position:absolute; left:0; right:0; top:0; height:18px; opacity:.5;}
+  .ep{
+    position:relative; background:none; border:none; color:var(--ink-faint); cursor:pointer;
+    font-family:var(--font-mono); font-size:.74rem; letter-spacing:.04em; text-align:center;
+    display:flex; flex-direction:column; gap:5px; padding:10px 6px 0;
+  }
+  .ep::before{content:""; position:absolute; top:0; left:50%; transform:translateX(-50%); width:7px; height:7px; border-radius:50%; background:var(--ink-faint);}
+  .ep span{font-size:.62rem; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-faint);}
+  .ep.is-active{color:var(--ink);}
+  .ep.is-active::before{background:var(--ink); box-shadow:0 0 0 4px rgba(244,243,239,.12);}
+  .ep.is-active span{color:var(--ink-dim);}
+
+  /* ---------- recap ---------- */
+  .recap{padding:30px 0 130px;}
+  .recap__title{font-family:var(--font-display); font-weight:700; font-size:clamp(1.8rem,4vw,2.6rem); margin:0 0 44px; max-width:620px;}
+  .recap__grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  .recapcard{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px 20px; min-height:148px; display:flex; flex-direction:column; justify-content:space-between;}
+  .recapcard h3{font-family:var(--font-display); font-size:1rem; font-weight:600; margin:0 0 10px;}
+  .recapcard p{font-size:.85rem; color:var(--ink-dim); margin:0;}
+
+  /* ---------- footer ---------- */
+  .footer{border-top:1px solid var(--line); padding:40px 0;}
+  .footer__inner{display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;}
+  .footer__brand{display:flex; align-items:center; gap:9px; font-family:var(--font-display); font-weight:600;}
+  .footer__logo{width:18px; height:18px;}
+  .footer__line{color:var(--ink-dim); font-size:.85rem; margin:0;}
+  .footer__meta{font-family:var(--font-mono); font-size:.7rem; color:var(--ink-faint); margin:0;}
+  .footer__top{font-family:var(--font-mono); font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); text-decoration:none;}
+  .footer__top:hover{color:var(--ink);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .feature__grid{grid-template-columns:1fr; gap:60px;}
+    .feature__demo{order:-1;}
+    .recap__grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 20px;}
+    .hero{padding:140px 0 70px;}
+    .statusbar__build{display:none;}
+    .notes{grid-template-columns:1fr;}
+    .recap__grid{grid-template-columns:1fr;}
+    .footer__inner{flex-direction:column; align-items:flex-start;}
+    .phone{--phone-w:240px; --screen-h:494px;}
+    .demo{flex-direction:column; gap:26px;}
+    .demo__controls{flex-direction:row;}
+    .demo__hint{max-width:none;}
+    .feature__top{text-align:left;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="statusbar">
+  <div class="wrap statusbar__inner">
+    <div class="statusbar__brand">
+      <div class="statusbar__logo logo-mark" aria-hidden="true"></div>
+      <span>exOS <span class="statusbar__ver">2.0</span></span>
+    </div>
+    <div class="statusbar__meta">
+      <span class="statusbar__clock" id="clock">00:00</span>
+      <span class="statusbar__build">BUILD 2.0.4</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero__flow" aria-hidden="true">
+    <div class="flowwrap">
+      <div class="flowtrack">
+        <svg viewBox="0 0 800 220" preserveAspectRatio="none"><path d="M0,90 C50,40 150,40 200,90 C250,140 350,140 400,90 C450,40 550,40 600,90 C650,140 750,140 800,90" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M0,130 C50,170 150,170 200,130 C250,90 350,90 400,130 C450,170 550,170 600,130 C650,90 750,90 800,130" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".7"/><path d="M0,160 C150,100 250,210 400,160 C550,100 650,210 800,160" fill="none" stroke="var(--ink)" stroke-width="4" opacity=".6"/></svg>
+        <svg viewBox="0 0 800 220" preserveAspectRatio="none"><path d="M0,90 C50,40 150,40 200,90 C250,140 350,140 400,90 C450,40 550,40 600,90 C650,140 750,140 800,90" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M0,130 C50,170 150,170 200,130 C250,90 350,90 400,130 C450,170 550,170 600,130 C650,90 750,90 800,130" fill="none" stroke="var(--ink)" stroke-width="2" opacity=".7"/><path d="M0,160 C150,100 250,210 400,160 C550,100 650,210 800,160" fill="none" stroke="var(--ink)" stroke-width="4" opacity=".6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap hero__inner">
+    <div class="hero__logo logo-mark" role="img" aria-label="exOS logo mark"></div>
+    <p class="eyebrow hero__eyebrow">system prototype — designed in figma</p>
+    <h1 class="hero__title">exOS <span>2.0</span></h1>
+    <p class="hero__sub">A minimal, fully customizable operating system — every screen, motion and interaction built natively in Figma.</p>
+    <p class="hero__note">no plugins. no code. just frames.</p>
+    <a href="#feature" class="scrollcue">
+      <span>scroll</span>
+      <svg class="scrollcue__chev" viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></svg>
+    </a>
+  </div>
+</section>
+
+<section class="feature" id="feature">
+  <div class="wrap feature__top reveal">
+    <p class="eyebrow">flagship feature</p>
+    <h2 class="feature__title">We rebuilt TikTok.<br>Inside Figma.</h2>
+  </div>
+
+  <div class="wrap feature__grid">
+    <div class="feature__copy reveal">
+      <p class="feature__lead">A vertical, swipeable video feed — with working likes, comments and sound — built entirely from Figma's own components, variables and Smart Animate.</p>
+      <p class="feature__lead">Not a click-through. Not a recorded walkthrough. A live prototype you can scroll, tap and like, right inside Figma. As far as we can tell, nobody has pulled this off natively in Figma before. This is the first.</p>
+
+      <div class="notes">
+        <div class="note reveal">
+          <h3>Swipe, for real</h3>
+          <p>Drag a card and let go — the feed responds with weighted momentum, not a scripted slide. Built from interactive components triggered on drag.</p>
+        </div>
+        <div class="note reveal">
+          <h3>A like that feels alive</h3>
+          <p>Tap the heart and watch it fill, pop and scatter. The whole interaction runs on Figma variables — no plugins, no code.</p>
+        </div>
+        <div class="note reveal">
+          <h3>New, every week</h3>
+          <p>The feed isn't static. A new clip drops on a real weekly schedule, so the file you open today won't look the same next week.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature__demo reveal">
+      <div class="demo">
+        <div class="phone" id="phone" tabindex="0" aria-label="Interactive video feed demo. Drag the screen or use the arrow buttons to browse. Press the heart to like a video.">
+          <div class="phone__notch"></div>
+          <div class="phone__screen" id="phoneScreen">
+
+            <div class="phone__statusbar">
+              <span id="phoneClock">00:00</span>
+              <span class="phone__glyphs">
+                <span class="sig"><span></span><span></span><span></span><span></span></span>
+                <span class="batt"><i></i></span>
+              </span>
+            </div>
+
+            <div class="feed__track" id="feedTrack">
+
+              <div class="card" data-index="0" data-id="ep047">
+                <div class="card__bg"><div class="card__mark logo-mark" aria-hidden="true"></div></div>
+                <div class="card__vignette"></div>
+                <div class="card__badge"><span class="ep-tag">EP. 047</span><span class="new-tag">new · this week</span></div>
+                <div class="card__rail">
+                  <div class="avatar">S</div>
+                  <button class="iconbtn like" data-id="ep047" aria-pressed="false" aria-label="Like this video">
+                    <svg class="heart" viewBox="0 0 24 24"><path d="M12 20.2C12 20.2 4 15.5 4 9.8C4 6.9 6.2 4.8 9 4.8C10.5 4.8 11.6 5.5 12 6.4C12.4 5.5 13.5 4.8 15 4.8C17.8 4.8 20 6.9 20 9.8C20 15.5 12 20.2 12 20.2Z"/></svg>
+                    <span class="count" data-base="8200">8.2K</span>
+                  </button>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="4"/><polygon points="8,17 8,21 12,17"/></svg>
+                    <span class="count">412</span>
+                  </div>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4M12 4L7 9M12 4L17 9"/><path d="M5 13V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V13"/></svg>
+                    <span class="count">188</span>
+                  </div>
+                  <div class="disc spin"><span></span></div>
+                </div>
+                <div class="card__caption">
+                  <p class="handle">@studio.flow</p>
+                  <p class="caption">the new lock screen has a pulse now. felt that.</p>
+                  <p class="sound">♪ original sound — studio.flow</p>
+                </div>
+              </div>
+
+              <div class="card" data-index="1" data-id="ep046">
+                <div class="card__bg"><div class="card__mark logo-mark" aria-hidden="true"></div></div>
+                <div class="card__vignette"></div>
+                <div class="card__badge"><span class="ep-tag">EP. 046</span></div>
+                <div class="card__rail">
+                  <div class="avatar">E</div>
+                  <button class="iconbtn like" data-id="ep046" aria-pressed="false" aria-label="Like this video">
+                    <svg class="heart" viewBox="0 0 24 24"><path d="M12 20.2C12 20.2 4 15.5 4 9.8C4 6.9 6.2 4.8 9 4.8C10.5 4.8 11.6 5.5 12 6.4C12.4 5.5 13.5 4.8 15 4.8C17.8 4.8 20 6.9 20 9.8C20 15.5 12 20.2 12 20.2Z"/></svg>
+                    <span class="count" data-base="5100">5.1K</span>
+                  </button>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="4"/><polygon points="8,17 8,21 12,17"/></svg>
+                    <span class="count">268</span>
+                  </div>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4M12 4L7 9M12 4L17 9"/><path d="M5 13V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V13"/></svg>
+                    <span class="count">94</span>
+                  </div>
+                  <div class="disc"><span></span></div>
+                </div>
+                <div class="card__caption">
+                  <p class="handle">@exos.lab</p>
+                  <p class="caption">customizing the dock for the fortieth time this week</p>
+                  <p class="sound">♪ original sound — exos.lab</p>
+                </div>
+              </div>
+
+              <div class="card" data-index="2" data-id="ep045">
+                <div class="card__bg"><div class="card__mark logo-mark" aria-hidden="true"></div></div>
+                <div class="card__vignette"></div>
+                <div class="card__badge"><span class="ep-tag">EP. 045</span></div>
+                <div class="card__rail">
+                  <div class="avatar">Q</div>
+                  <button class="iconbtn like" data-id="ep045" aria-pressed="false" aria-label="Like this video">
+                    <svg class="heart" viewBox="0 0 24 24"><path d="M12 20.2C12 20.2 4 15.5 4 9.8C4 6.9 6.2 4.8 9 4.8C10.5 4.8 11.6 5.5 12 6.4C12.4 5.5 13.5 4.8 15 4.8C17.8 4.8 20 6.9 20 9.8C20 15.5 12 20.2 12 20.2Z"/></svg>
+                    <span class="count" data-base="12700">12.7K</span>
+                  </button>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="4"/><polygon points="8,17 8,21 12,17"/></svg>
+                    <span class="count">733</span>
+                  </div>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4M12 4L7 9M12 4L17 9"/><path d="M5 13V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V13"/></svg>
+                    <span class="count">401</span>
+                  </div>
+                  <div class="disc"><span></span></div>
+                </div>
+                <div class="card__caption">
+                  <p class="handle">@quiet.systems</p>
+                  <p class="caption">minimal doesn't mean empty. it means earned.</p>
+                  <p class="sound">♪ low hum — quiet.systems</p>
+                </div>
+              </div>
+
+              <div class="card" data-index="3" data-id="ep044">
+                <div class="card__bg"><div class="card__mark logo-mark" aria-hidden="true"></div></div>
+                <div class="card__vignette"></div>
+                <div class="card__badge"><span class="ep-tag">EP. 044</span></div>
+                <div class="card__rail">
+                  <div class="avatar">S</div>
+                  <button class="iconbtn like" data-id="ep044" aria-pressed="false" aria-label="Like this video">
+                    <svg class="heart" viewBox="0 0 24 24"><path d="M12 20.2C12 20.2 4 15.5 4 9.8C4 6.9 6.2 4.8 9 4.8C10.5 4.8 11.6 5.5 12 6.4C12.4 5.5 13.5 4.8 15 4.8C17.8 4.8 20 6.9 20 9.8C20 15.5 12 20.2 12 20.2Z"/></svg>
+                    <span class="count" data-base="9400">9.4K</span>
+                  </button>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12.5" rx="4"/><polygon points="8,17 8,21 12,17"/></svg>
+                    <span class="count">512</span>
+                  </div>
+                  <div class="iconbtn static" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 16V4M12 4L7 9M12 4L17 9"/><path d="M5 13V18C5 19.1 5.9 20 7 20H17C18.1 20 19 19.1 19 18V13"/></svg>
+                    <span class="count">230</span>
+                  </div>
+                  <div class="disc"><span></span></div>
+                </div>
+                <div class="card__caption">
+                  <p class="handle">@studio.flow</p>
+                  <p class="caption">animated this transition eleven times until it felt right</p>
+                  <p class="sound">♪ original sound — studio.flow</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="demo__controls">
+          <button class="navbtn" id="navUp" aria-label="Previous video"><svg viewBox="0 0 24 24"><path d="M6 15L12 9L18 15"/></svg></button>
+          <button class="navbtn" id="navDown" aria-label="Next video"><svg viewBox="0 0 24 24"><path d="M6 9L12 15L18 9"/></svg></button>
+          <p class="demo__hint">drag the screen, or use the arrows</p>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <p class="eyebrow timeline__label">updated weekly</p>
+        <div class="timeline__track">
+          <div class="flowwrap" aria-hidden="true">
+            <div class="flowtrack">
+              <svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0,30 C100,10 300,50 400,30 C500,10 700,50 800,30" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>
+              <svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0,30 C100,10 300,50 400,30 C500,10 700,50 800,30" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>
+            </div>
+          </div>
+          <button class="ep is-active" data-index="0">EP. 047<span>this week</span></button>
+          <button class="ep" data-index="1">EP. 046<span>last week</span></button>
+          <button class="ep" data-index="2">EP. 045<span>&nbsp;</span></button>
+          <button class="ep" data-index="3">EP. 044<span>&nbsp;</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="divider"><div class="flowwrap"><div class="flowtrack">
+  <svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0,30 C150,0 250,60 400,30 C550,0 650,60 800,30" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>
+  <svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0,30 C150,0 250,60 400,30 C550,0 650,60 800,30" fill="none" stroke="var(--ink)" stroke-width="1.5"/></svg>
+</div></div></div></div>
+
+<section class="recap">
+  <div class="wrap">
+    <p class="eyebrow reveal">the system around it</p>
+    <h2 class="recap__title reveal">The feed lives inside a bigger system.</h2>
+    <div class="recap__grid">
+      <div class="recapcard reveal">
+        <h3>Minimal by default</h3>
+        <p>Every surface starts quiet. Nothing competes for attention until you give it a reason to.</p>
+      </div>
+      <div class="recapcard reveal">
+        <h3>Customizable, deeply</h3>
+        <p>Density, layout, even motion timing — every layer of the system can be rearranged without leaving it.</p>
+      </div>
+      <div class="recapcard reveal">
+        <h3>Motion over color</h3>
+        <p>No accent hue, no highlight color. Personality comes from timing, easing and space instead.</p>
+      </div>
+      <div class="recapcard reveal">
+        <h3>Built without writing code</h3>
+        <p>Every screen here, including the feed above, exists as native Figma frames, components and prototyping logic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__brand">
+      <div class="footer__logo logo-mark" aria-hidden="true"></div>
+      <span>exOS 2.0</span>
+    </div>
+    <p class="footer__line">Designed and prototyped entirely in Figma.</p>
+    <p class="footer__meta">© 2026 — system build 2.0.4</p>
+    <a href="#top" class="footer__top">back to top</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var liked = {};
+
+  function formatCount(n){
+    if(n >= 1000){
+      var v = (n/1000).toFixed(1);
+      if(v.slice(-2) === '.0') v = v.slice(0, -2);
+      return v + 'K';
+    }
+    return String(n);
+  }
+
+  function renderLike(id){
+    var btn = document.querySelector('.like[data-id="' + id + '"]');
+    if(!btn) return;
+    var countEl = btn.querySelector('.count');
+    var base = parseInt(countEl.getAttribute('data-base'), 10);
+    var isLiked = !!liked[id];
+    btn.classList.toggle('is-liked', isLiked);
+    btn.setAttribute('aria-pressed', String(isLiked));
+    btn.setAttribute('aria-label', isLiked ? 'Unlike this video' : 'Like this video');
+    countEl.textContent = formatCount(base + (isLiked ? 1 : 0));
+  }
+
+  function ensureParticleLayer(cardEl){
+    var layer = cardEl.querySelector('.card__particles');
+    if(!layer){
+      layer = document.createElement('div');
+      layer.className = 'card__particles';
+      cardEl.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function spawnParticles(x, y, layer){
+    var count = 6;
+    for(var i = 0; i < count; i++){
+      var p = document.createElement('span');
+      p.className = 'particle';
+      var dx = Math.round(Math.random() * 64 - 32) + 'px';
+      p.style.setProperty('--dx', dx);
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.animationDelay = (Math.random() * 0.1).toFixed(2) + 's';
+      layer.appendChild(p);
+      (function(el){ setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 950); })(p);
+    }
+  }
+
+  function bigBurst(x, y, layer){
+    var b = document.createElement('div');
+    b.className = 'burst';
+    b.style.left = x + 'px';
+    b.style.top = y + 'px';
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20.2C12 20.2 4 15.5 4 9.8C4 6.9 6.2 4.8 9 4.8C10.5 4.8 11.6 5.5 12 6.4C12.4 5.5 13.5 4.8 15 4.8C17.8 4.8 20 6.9 20 9.8C20 15.5 12 20.2 12 20.2Z"/></svg>';
+    layer.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); }, 750);
+  }
+
+  function toggleLikeFromButton(id, btn){
+    liked[id] = !liked[id];
+    renderLike(id);
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+
+    var cardEl = btn.closest('.card');
+    if(cardEl){
+      var rect = btn.getBoundingClientRect();
+      var cardRect = cardEl.getBoundingClientRect();
+      var layer = ensureParticleLayer(cardEl);
+      spawnParticles(rect.left - cardRect.left + rect.width/2, rect.top - cardRect.top, layer);
+    }
+  }
+
+  function likeFromTap(id, cardEl, x, y){
+    if(!liked[id]){
+      liked[id] = true;
+      renderLike(id);
+    }
+    var layer = ensureParticleLayer(cardEl);
+    bigBurst(x, y, layer);
+  }
+
+  var likeButtons = document.querySelectorAll('.like');
+  for(var li = 0; li < likeButtons.length; li++){
+    likeButtons[li].addEventListener('click', function(e){
+      e.stopPropagation();
+      toggleLikeFromButton(this.getAttribute('data-id'), this);
+    });
+  }
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var track = document.getElementById('feedTrack');
+  var screenEl = document.getElementById('phoneScreen');
+  var epButtons = Array.prototype.slice.call(document.querySelectorAll('.ep'));
+  var index = 0;
+
+  function goTo(i){
+    index = Math.max(0, Math.min(cards.length - 1, i));
+    track.style.transform = 'translateY(-' + (index * 100) + '%)';
+    cards.forEach(function(c, ci){
+      c.classList.toggle('is-active', ci === index);
+      var disc = c.querySelector('.disc');
+      if(disc) disc.classList.toggle('spin', ci === index);
+    });
+    epButtons.forEach(function(b, bi){
+      b.classList.toggle('is-active', bi === index);
+    });
+  }
+
+  document.getElementById('navUp').addEventListener('click', function(){ goTo(index - 1); });
+  document.getElementById('navDown').addEventListener('click', function(){ goTo(index + 1); });
+  epButtons.forEach(function(b, bi){
+    b.addEventListener('click', function(){ goTo(bi); });
+  });
+
+  document.getElementById('phone').addEventListener('keydown', function(e){
+    if(e.key === 'ArrowUp'){ e.preventDefault(); goTo(index - 1); }
+    if(e.key === 'ArrowDown'){ e.preventDefault(); goTo(index + 1); }
+  });
+
+  var dragging = false, moved = false, startY = 0, lastTap = null;
+
+  screenEl.addEventListener('pointerdown', function(e){
+    if(e.target.closest('.like')) return;
+    dragging = true;
+    moved = false;
+    startY = e.clientY;
+    track.classList.add('no-anim');
+    try { screenEl.setPointerCapture(e.pointerId); } catch(err){}
+  });
+
+  screenEl.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var dy = e.clientY - startY;
+    if(Math.abs(dy) > 6) moved = true;
+    if(moved){
+      var h = screenEl.clientHeight;
+      var pct = (dy / h) * 100;
+      track.style.transform = 'translateY(' + ((-index * 100) + pct) + '%)';
+    }
+  });
+
+  screenEl.addEventListener('pointerup', function(e){
+    if(!dragging) return;
+    dragging = false;
+    track.classList.remove('no-anim');
+    var dy = e.clientY - startY;
+
+    if(moved){
+      if(Math.abs(dy) > 56){
+        goTo(index + (dy < 0 ? 1 : -1));
+      } else {
+        goTo(index);
+      }
+    } else {
+      var now = Date.now();
+      var cardEl = cards[index];
+      var rect = cardEl.getBoundingClientRect();
+      var x = e.clientX - rect.left, y = e.clientY - rect.top;
+
+      if(lastTap && (now - lastTap.time) < 350 && lastTap.index === index && Math.hypot(e.clientX - lastTap.cx, e.clientY - lastTap.cy) < 40){
+        likeFromTap(cardEl.getAttribute('data-id'), cardEl, x, y);
+        lastTap = null;
+      } else {
+        lastTap = { time: now, cx: e.clientX, cy: e.clientY, index: index };
+      }
+    }
+  });
+
+  goTo(0);
+
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function tickClock(){
+    var d = new Date();
+    var t = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var c1 = document.getElementById('clock');
+    var c2 = document.getElementById('phoneClock');
+    if(c1) c1.textContent = t;
+    if(c2) c2.textContent = t;
+  }
+  tickClock();
+  setInterval(tickClock, 10000);
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('is-in');
+          obs.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(function(el){ obs.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('is-in'); });
+  }
+
+})();
+</script>
+
+</body>
+</html>
